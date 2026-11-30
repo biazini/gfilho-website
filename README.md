@@ -33,7 +33,7 @@ A static, single-page site: plain HTML, CSS and two small JavaScript files. No f
 
 ## 1. Features
 
-- **One page, five sections:** About, Toolbox, Projects, Articles and Links, with a header navigation that highlights the section in view.
+- **One page, two columns:** on wide screens a fixed identity column (photo, name, role, section index, email and links) sits beside a reading column with About (including the toolbox), Work, Homelab, Articles and Contact; the index marks the section being read. Below 1024 px it becomes one column and the section titles stick while scrolling.
 - **Case studies:** each project links to a dedicated page under `/cases/` written in the STAR format (Situation, Task, Action, Result), with the measured results first. Every page has its own URL, so it can be shared directly.
 - **Light and dark themes:** the page follows the operating system; the header button overrides it and remembers the choice. The theme is applied before the first paint, so there is no flash.
 - **Accessible:** semantic landmarks, a skip link, visible focus, tap targets of at least 24 px and colour contrast that meets WCAG 2.2 AA in both themes.
@@ -72,7 +72,7 @@ Both server blocks include the same snippet, [`deploy/nginx/gfilho-common.conf`]
 
 1. **Canonical host.** Requests for `www.guilhermefilho.com`, or requests that reached Cloudflare over plain HTTP (the `CF-Visitor` header carries `"scheme":"http"`), get a `301` to `https://guilhermefilho.com` with the same path.
 2. **Hidden files.** Dotfiles (except `/.well-known/`), editor leftovers and backup files (`.bak`, `.old`, `.orig`, `.swp`, `~` and similar) always return `404`, even if one ends up in the web root by mistake.
-3. **Directories.** A directory without the trailing slash (`/cases/self-healing`) gets a **relative** `301` to `/cases/self-healing/` (`absolute_redirect off`, so nginx never sends its internal `:8088` port). `/cases/` itself redirects to `/#projects`, and any other directory without an `index.html` (`/assets/`, `/.well-known/`) gets the 404 page instead of nginx's default 403.
+3. **Directories.** A directory without the trailing slash (`/cases/self-healing`) gets a **relative** `301` to `/cases/self-healing/` (`absolute_redirect off`, so nginx never sends its internal `:8088` port). `/cases/` itself redirects to `/#work`, and any other directory without an `index.html` (`/assets/`, `/.well-known/`) gets the 404 page instead of nginx's default 403.
 4. **Static files.** Anything else is served from the web root with `try_files`; a missing file gets the custom `/404.html` page with a real `404` status. Missing files are not written to `error.log` (`log_not_found off`): bots probing for WordPress or `.env` files would bury real errors. They stay in the access log and on the dashboard's Top 404s.
 
 Security headers are set at server level with `always`, so they are sent on every response, including redirects and errors:
@@ -105,11 +105,11 @@ Cache lifetimes depend on the path:
 ├── site/                        What gets published (the web root)
 │   ├── index.html               The page
 │   ├── 404.html                 Not-found page
-│   ├── cases/<slug>/index.html  Project case studies (STAR), linked from the project cards
+│   ├── cases/<slug>/index.html  Project case studies (STAR), linked from the Work section
 │   ├── assets/css/main.css      All styles (design tokens for both themes at the top)
 │   ├── assets/js/theme.js       Applies the saved light/dark choice before the first paint
-│   ├── assets/js/main.js        Theme switch, footer year, section highlight, "Latest project" pulse
-│   ├── assets/fonts/            Newsreader and Hanken Grotesk (latin subset) and their licences
+│   ├── assets/js/main.js        Theme switch, footer year, section index highlight
+│   ├── assets/fonts/            Hanken Grotesk (latin subset) and its licence
 │   ├── assets/img/              Profile photo and app icons
 │   ├── .well-known/security.txt Security contact (RFC 9116)
 │   └── favicon.svg / .ico, apple-touch-icon.png, og-image.png,
@@ -187,8 +187,8 @@ Snapshots ending in `-nginx` hold the nginx configuration (`sites-available`, `s
 
 ### 5.5 Conventions
 
-- **Articles and projects:** the newest goes first. The featured project keeps `id="latest-project"`, which the "Latest project" link points to.
-- **Case studies:** copy an existing `site/cases/<slug>/index.html`, keep the four STAR sections and the results strip, and use only measured, published numbers (say where they were measured). Add a "Read the case study" button to the project card, a `<url>` to `sitemap.xml`, and point the "Next case study" links of the other pages at it. The page includes only the icons it uses in its own sprite.
+- **Work and Articles:** the newest goes first. Each entry is an `<li class="row">` whose title link covers the whole row; a secondary link inside the row needs `class="sub-link"` so it stays clickable above it.
+- **Case studies:** copy an existing `site/cases/<slug>/index.html`, keep the four STAR sections and the results strip, and use only measured, published numbers (say where they were measured). Add a row to the Work section, a `<url>` to `sitemap.xml`, and point the "Next case study" links of the other pages at it. The page includes only the icons it uses in its own sprite.
 - **Cache busting:** CSS and JS are cached for an hour. After changing them, bump `?v=` in the `<link>` and `<script>` tags of `index.html`, `404.html` and every page under `site/cases/`.
 - **Sitemap:** `deploy.sh` keeps `<lastmod>` up to date (see [5.3](#53-what-deploysh-does)); commit the updated `sitemap.xml` together with the page.
 - **security.txt:** `site/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) expires on 2027-10-18. Update the `Expires:` line by hand when `deploy.sh` warns, and deploy again.
@@ -197,11 +197,11 @@ Snapshots ending in `-nginx` hold the nginx configuration (`sites-available`, `s
 
 ## 6. Design notes
 
-- **Themes:** the dark and light colour tokens live at the top of `main.css`, and both blocks must stay in sync. Without a saved choice the page follows the OS (`prefers-color-scheme`); the header button saves the visitor's choice in `localStorage`, and `theme.js` applies it before the stylesheet loads. The two `theme-color` meta tags (`#10172A` dark, `#E8EDF4` light) are updated by `main.js` when the theme changes.
-- **Typography:** Newsreader (serif) for headings and reading text, Hanken Grotesk for the interface; both self-hosted as latin-subset WOFF2 files.
-- **Logo:** three isometric slabs on a midnight-blue tile (see [7. Images and diagrams](#7-images-and-diagrams)).
-- **Mobile header:** below 430 px the brand block is set slightly smaller, so "Automation • Infrastructure" stays on one line next to the theme and Contact buttons (from 360 px up).
-- **Mobile footer:** below 720 px the footer is a compact three-row grid: brand and ©, then the section links in one row, then location and email. The "On this page" label stays in the markup for screen readers but is visually hidden there, since the header shows the same sections.
+- **Themes:** the dark and light colour tokens live at the top of `main.css`, and both blocks must stay in sync. Without a saved choice the page follows the OS (`prefers-color-scheme`); the header button saves the visitor's choice in `localStorage`, and `theme.js` applies it before the stylesheet loads. The two `theme-color` meta tags (`#0B111C` dark, `#F3F5F8` light) are updated by `main.js` when the theme changes.
+- **Typography:** Hanken Grotesk only, self-hosted as a latin-subset variable WOFF2 file. All sizes are in `rem`, and the root size grows on very wide screens (112.5% from 1800 px, 125% from 2400 px, 137.5% from 3200 px), so the page keeps its proportions on a 4K monitor at 100% scaling.
+- **Voice:** first person and plain. Numbers appear inside the sentence that explains them, with a link to where they were measured; there is no stand-alone stat strip.
+- **Hover:** a Work or Articles row lifts to `--surface` on hover and the other rows dim to 55%, only on devices that can hover.
+- **Logo:** three isometric slabs on a midnight-blue tile (see [7. Images and diagrams](#7-images-and-diagrams)); it is the favicon and app icon, while the pages use the profile photo as their mark.
 
 ## 7. Images and diagrams
 
@@ -285,5 +285,5 @@ Report security problems privately, as described in the [security policy](.githu
 |---|---|
 | Code and configuration: HTML structure, CSS, JavaScript, everything under `deploy/`, `monitoring/` and `tools/`, and the diagrams under `docs/` | [MIT License](LICENSE) |
 | Personal content: text, profile photo, logo and `og-image.png` | © Guilherme Filho, all rights reserved |
-| Fonts: [Newsreader](https://github.com/productiontype/Newsreader) and [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | SIL Open Font License 1.1 (`site/assets/fonts/OFL-*.txt`) |
+| Font: [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | SIL Open Font License 1.1 (`site/assets/fonts/OFL-*.txt`) |
 | Icons: based on [Lucide](https://lucide.dev/) | ISC License (`site/assets/LICENSE-lucide.txt`) |

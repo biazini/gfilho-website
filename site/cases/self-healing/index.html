@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Self-healing servers with Event-Driven Ansible and Ascender · Case study · Guilherme Filho</title>
 <meta name="description" content="Case study: a guarded self-healing loop with Prometheus, Event-Driven Ansible and Ascender that brings a crashed service back in 31 to 39 seconds and pages on-call only when automation should stop.">
-<meta name="theme-color" content="#10172A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#E8EDF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B111C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)">
 <link rel="canonical" href="https://guilhermefilho.com/cases/self-healing/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="guilhermefilho.com">
@@ -23,11 +23,10 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest?v=2">
-<link rel="preload" href="/assets/fonts/newsreader-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/js/theme.js?v=1"></script>
-<link rel="stylesheet" href="/assets/css/main.css?v=10">
-<script src="/assets/js/main.js?v=4" defer></script>
+<script src="/assets/js/theme.js?v=2"></script>
+<link rel="stylesheet" href="/assets/css/main.css?v=23">
+<script src="/assets/js/main.js?v=20" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -69,30 +68,26 @@
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="site-header">
- <div class="hdr-in hdr-case">
-  <a class="brand" href="/">
-   <span class="brand-mark" aria-hidden="true"><svg class="logo"><use href="#logo"/></svg></span>
-   <span class="brand-txt"><b>Guilherme Filho</b><small>Automation<i aria-hidden="true"></i>Infrastructure</small></span>
-  </a>
-  <button type="button" class="theme-toggle" aria-label="Switch theme" hidden><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
-  <a class="btn btn-pri hdr-cta" href="mailto:g.biazini.filho@outlook.com"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span class="cta-txt">Contact</span></a>
+<header class="bar">
+ <div class="bar-in">
+  <a class="home" href="/"><img src="/assets/img/avatar-256.jpg" alt="" width="32" height="32">Guilherme Filho</a>
+  <button type="button" class="ico theme-toggle" aria-label="Switch theme" hidden><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  <a class="mail" href="mailto:g.biazini.filho@outlook.com"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span>Email me</span></a>
  </div>
 </header>
 
 <main id="main" tabindex="-1">
  <div class="hero-band">
   <div class="wrap case-hero">
-   <a class="crumb" href="/#projects"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>All projects</a>
-   <p class="eyebrow"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Case study · Lab project</p>
+   <a class="crumb" href="/#work"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg>All projects</a>
    <h1>Self-healing servers with Event-Driven Ansible and Ascender</h1>
    <div class="lead"><p>A crashed service used to mean a night call and 20 to 30 minutes of downtime. I built a guarded self-healing loop that brings it back in about half a minute, with no human involved, and pages on-call only when automation should stop.</p></div>
    <ul class="case-meta">
+    <li>Case study · Lab project</li>
     <li><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg><time datetime="2026-10-20">Oct 2026</time></li>
     <li><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>biazini/ansible-playbooks</li>
-    <li><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Ascender 25.6.2 · Prometheus · ansible-rulebook</li>
    </ul>
-   <ul class="tags"><li class="tag t-pos">event-driven ansible</li><li class="tag">ascender</li><li class="tag">prometheus</li><li class="tag">self-healing</li></ul>
+   <ul class="tags"><li class="tag">Event-Driven Ansible</li><li class="tag">Ascender</li><li class="tag">Prometheus</li><li class="tag">Self-healing</li></ul>
    <section class="case-kpis" aria-labelledby="h-glance">
     <h2 class="sr-only" id="h-glance">Results at a glance</h2>
     <div class="kpis kpis-4">
@@ -200,16 +195,8 @@
 
 <footer class="site-footer">
  <div class="wrap foot">
-  <span class="foot-brand"><span class="brand-mark" aria-hidden="true"><svg class="logo"><use href="#logo"/></svg></span>Guilherme Filho</span>
-  <nav class="foot-nav" aria-labelledby="foot-nav-label">
-   <p class="snav-label" id="foot-nav-label">guilhermefilho.com</p>
-   <a href="/">Home</a><a href="/#projects">Projects</a><a href="/#articles">Articles</a><a href="/#contact">Contact</a>
-  </nav>
-  <div class="foot-meta">
-   <span><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Coimbra, Portugal</span>
-   <span><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:g.biazini.filho@outlook.com">g.biazini.filho@outlook.com</a></span>
-   <span>© <span id="yr">2026</span></span>
-  </div>
+  <span><a href="/">Guilherme Filho</a> · Coimbra, Portugal</span>
+  <span><a href="mailto:g.biazini.filho@outlook.com">g.biazini.filho@outlook.com</a> · © <span id="yr">2026</span></span>
  </div>
 </footer>
 </body>
